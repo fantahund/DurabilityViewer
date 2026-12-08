@@ -17,7 +17,7 @@ dependencies {
     compileOnly("net.fabricmc:fabric-loader:${fabricVersion}")
     compileOnly("net.fabricmc:sponge-mixin:0.17.4+mixin.0.8.7")
 
-    shade("de.voxelmap:voxelconfig:${voxelConfigVersion}")
+    shade("de.voxelmap:voxelconfig-mc26.4:${voxelConfigVersion}")
 }
 
 loom {

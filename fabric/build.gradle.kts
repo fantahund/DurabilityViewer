@@ -25,7 +25,7 @@ dependencies {
     // So the config screen can actually be opened in runClient.
     localRuntime("com.terraformersmc:modmenu:${modMenuVersion}")
 
-    shade("de.voxelmap:voxelconfig:${voxelConfigVersion}")
+    shade("de.voxelmap:voxelconfig-mc26.4:${voxelConfigVersion}")
 
     implementation(project.project(":common").sourceSets.getByName("main").output)
 }

@@ -21,7 +21,7 @@ configurations.named("compileOnly") { extendsFrom(shade) }
 
 dependencies {
     compileOnly(project.project(":common").sourceSets.getByName("main").output)
-    shade("de.voxelmap:voxelconfig:${voxelConfigVersion}")
+    shade("de.voxelmap:voxelconfig-mc26.4:${voxelConfigVersion}")
 }
 
 val unpackShadedLibs by tasks.registering(Sync::class) {
