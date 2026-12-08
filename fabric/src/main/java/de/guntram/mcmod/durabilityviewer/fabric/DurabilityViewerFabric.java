@@ -28,11 +28,11 @@ public class DurabilityViewerFabric implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.MOB_EFFECTS,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityeffecthudlayer"),
-                (context, tickCounter) -> ClientHooks.renderAfterStatusEffects(context));
+                ClientHooks::renderAfterStatusEffects);
 
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.HOTBAR,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityhotbarhudlayer"),
-                (context, tickCounter) -> ClientHooks.renderAfterHotbar(context));
+                ClientHooks::renderAfterHotbar);
     }
 }

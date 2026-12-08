@@ -42,11 +42,11 @@ public class DurabilityViewerNeoForge {
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.EFFECTS,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityeffecthudlayer"),
-                (graphics, deltaTracker) -> ClientHooks.renderAfterStatusEffects(graphics));
+                ClientHooks::renderAfterStatusEffects);
 
         event.registerAbove(VanillaGuiLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityhotbarhudlayer"),
-                (graphics, deltaTracker) -> ClientHooks.renderAfterHotbar(graphics));
+                ClientHooks::renderAfterHotbar);
     }
 
     @SubscribeEvent

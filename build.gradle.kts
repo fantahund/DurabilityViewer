@@ -1,19 +1,19 @@
 plugins {
     id("java")
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom") version "1.19.7" apply false
     id("net.neoforged.moddev") version "2.0.147" apply false
     id("net.minecraftforge.gradle") version "7.0.40" apply false
     id("com.gradleup.shadow") version "9.6.1" apply false
 }
 
-val minecraftVersion by extra { "26.3" }
-val fabricVersion by extra { "0.19.5" }
-val fabricApiVersion by extra { "0.161.0+26.3" }
-val modMenuVersion by extra { "21.0.0" }
+val minecraftVersion by extra { "26.4" }
+val fabricVersion by extra { "0.20.1" }
+val fabricApiVersion by extra { "0.169.2+26.4" }
+val modMenuVersion by extra { "22.0.0-beta.2" }
 val voxelConfigVersion by extra { "1.0.2" }
 
 val forgeVersion by extra { "66.0.3" }
-val neoForgeVersion by extra { "26.3.0.16-beta" }
+val neoForgeVersion by extra { "26.4.0.0-beta" }
 
 val durabilityViewerVersion by extra { "1.13.1" }
 val fullVersion by extra { "${minecraftVersion}-${durabilityViewerVersion}" }

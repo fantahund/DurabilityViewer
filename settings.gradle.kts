@@ -14,4 +14,5 @@ pluginManagement {
 include("common")
 include("fabric")
 include("neoforge")
-include("forge")
+// No Forge build for 26.4 yet
+// include("forge")

@@ -17,7 +17,7 @@
     "depends": {
         "fabricloader": ">=0.19.5",
         "fabric-api": ">=0.160.5",
-        "minecraft": "~26.3"
+        "minecraft": "~26.4"
     },
     "recommends": {
         "modmenu": "*"
