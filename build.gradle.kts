@@ -6,9 +6,9 @@ plugins {
     id("com.gradleup.shadow") version "9.6.1" apply false
 }
 
-val minecraftVersion by extra { "26.4" }
+val minecraftVersion by extra { "26.4.1" }
 val fabricVersion by extra { "0.20.1" }
-val fabricApiVersion by extra { "0.169.2+26.4" }
+val fabricApiVersion by extra { "0.169.5+26.4.1" }
 val modMenuVersion by extra { "22.0.0-beta.2" }
 val voxelConfigVersion by extra { "1.0.2" }
 
