@@ -8,10 +8,10 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -23,7 +23,7 @@ public class DurabilityViewerNeoForge {
         DurabilityViewer.createKeyMappings();
 
         modEventBus.addListener(DurabilityViewerNeoForge::onRegisterKeyMappings);
-        modEventBus.addListener(DurabilityViewerNeoForge::onRegisterGuiLayers);
+        modEventBus.addListener(DurabilityViewerNeoForge::onRegisterHudLayers);
 
         // Opens the settings straight from the mod list, the NeoForge counterpart
         // of the Fabric ModMenu integration.
@@ -39,12 +39,12 @@ public class DurabilityViewerNeoForge {
         event.register(DurabilityViewer.openConfigKey());
     }
 
-    private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.EFFECTS,
+    private static void onRegisterHudLayers(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.EFFECTS,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityeffecthudlayer"),
                 ClientHooks::renderAfterStatusEffects);
 
-        event.registerAbove(VanillaGuiLayers.HOTBAR,
+        event.registerAbove(VanillaHudLayers.HOTBAR,
                 Identifier.fromNamespaceAndPath(DurabilityViewer.MODID, "durabilityhotbarhudlayer"),
                 ClientHooks::renderAfterHotbar);
     }

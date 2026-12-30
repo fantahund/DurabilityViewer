@@ -13,7 +13,7 @@ val modMenuVersion by extra { "22.0.0-beta.2" }
 val voxelConfigVersion by extra { "1.0.3" }
 
 val forgeVersion by extra { "66.0.3" }
-val neoForgeVersion by extra { "26.4.0.0-beta" }
+val neoForgeVersion by extra { "26.4.1.7-beta" }
 
 val durabilityViewerVersion by extra { "1.14.0" }
 val fullVersion by extra { "${minecraftVersion}-${durabilityViewerVersion}" }
