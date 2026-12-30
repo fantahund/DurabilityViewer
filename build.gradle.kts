@@ -15,7 +15,7 @@ val voxelConfigVersion by extra { "1.0.3" }
 val forgeVersion by extra { "66.0.3" }
 val neoForgeVersion by extra { "26.4.0.0-beta" }
 
-val durabilityViewerVersion by extra { "1.13.1" }
+val durabilityViewerVersion by extra { "1.14.0" }
 val fullVersion by extra { "${minecraftVersion}-${durabilityViewerVersion}" }
 
 tasks.jar {
