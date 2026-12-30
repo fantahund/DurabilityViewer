@@ -1,5 +1,6 @@
 plugins {
     id("net.neoforged.moddev")
+    id("com.gradleup.shadow")
 }
 
 val neoForgeVersion = rootProject.extra["neoForgeVersion"] as String
@@ -21,7 +22,7 @@ configurations.named("compileOnly") { extendsFrom(shade) }
 
 dependencies {
     compileOnly(project.project(":common").sourceSets.getByName("main").output)
-    shade("de.voxelmap:voxelconfig-mc26.4:${voxelConfigVersion}")
+    shade("de.voxelmap:voxelconfig-mc26.4.1:${voxelConfigVersion}")
 }
 
 val unpackShadedLibs by tasks.registering(Sync::class) {
@@ -70,12 +71,27 @@ tasks.processResources {
 
 tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    destinationDirectory.set(rootDir.resolve("build").resolve("libs"))
+    archiveClassifier.set("slim")
 
     from(rootDir.resolve("LICENSE")) {
         rename { "${it}_durabilityviewer" }
     }
     exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+}
+
+// Other mods ship their own, possibly older VoxelConfig, so ours needs its own package.
+tasks.shadowJar {
+    archiveClassifier.set("")
+    destinationDirectory.set(rootDir.resolve("build").resolve("libs"))
+    configurations.set(emptyList())
+    relocate("de.voxelmap.voxelconfig", "de.guntram.mcmod.durabilityviewer.shadow.voxelconfig")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(tasks.jar.map { zipTree(it.archiveFile) })
+}
+
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
 }
 
 tasks.withType<Test> {

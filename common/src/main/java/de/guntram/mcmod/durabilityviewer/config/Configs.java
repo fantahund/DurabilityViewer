@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import de.guntram.mcmod.durabilityviewer.DurabilityViewer;
 import de.guntram.mcmod.durabilityviewer.client.gui.Corner;
+import de.guntram.mcmod.durabilityviewer.itemindicator.ItemIndicator;
 import de.voxelmap.voxelconfig.ConfigFile;
 import de.voxelmap.voxelconfig.ConfigProvider;
 import de.voxelmap.voxelconfig.SettingsCategory;
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +28,9 @@ public class Configs implements ConfigProvider {
 
     private static final String CONFIG_FILE_NAME = "durabilityviewer.properties";
     private static final String LEGACY_CONFIG_FILE_NAME = "durability-viewer.json";
+
+    public static final int DEFAULT_LOW_PERCENT = 20;
+    public static final int DEFAULT_CRITICAL_PERCENT = 10;
 
     public static class Settings {
         public static boolean armorAroundHotbar = false;
@@ -39,7 +44,13 @@ public class Configs implements ConfigProvider {
         public static boolean showAllTrinkets = true;
         public static int percentToShowDamage = 80;
         public static boolean showFreeInventorySlots = true;
-        public static String tooltipColor = "#54FB54";
+        public static int highDurabilityPercent = 80;
+        public static int lowDurabilityPercent = DEFAULT_LOW_PERCENT;
+        public static int criticalDurabilityPercent = DEFAULT_CRITICAL_PERCENT;
+        public static int highDurabilityColor = ItemIndicator.color_green;
+        public static int normalDurabilityColor = ItemIndicator.color_white;
+        public static int lowDurabilityColor = ItemIndicator.color_yellow;
+        public static int criticalDurabilityColor = ItemIndicator.color_red;
         public static WarnMode warningMode = WarnMode.SOUND;
         public static SoundSource soundCategory = SoundSource.PLAYERS;
     }
@@ -68,7 +79,13 @@ public class Configs implements ConfigProvider {
             Settings.showAllTrinkets = reader.getBoolean("ShowAllTrinkets", Settings.showAllTrinkets);
             Settings.percentToShowDamage = reader.getInt("PercentToShowDamage", Settings.percentToShowDamage, 0, 100);
             Settings.showFreeInventorySlots = reader.getBoolean("ShowFreeInventorySlots", Settings.showFreeInventorySlots);
-            Settings.tooltipColor = reader.getString("TooltipColor", Settings.tooltipColor);
+            Settings.highDurabilityPercent = reader.getInt("HighDurabilityPercent", Settings.highDurabilityPercent, 0, 100);
+            Settings.lowDurabilityPercent = reader.getInt("LowDurabilityPercent", Settings.lowDurabilityPercent, 0, 100);
+            Settings.criticalDurabilityPercent = reader.getInt("CriticalDurabilityPercent", Settings.criticalDurabilityPercent, 0, 100);
+            Settings.highDurabilityColor = parseColor(reader.getString("HighDurabilityColor", ""), Settings.highDurabilityColor);
+            Settings.normalDurabilityColor = parseColor(reader.getString("NormalDurabilityColor", ""), Settings.normalDurabilityColor);
+            Settings.lowDurabilityColor = parseColor(reader.getString("LowDurabilityColor", ""), Settings.lowDurabilityColor);
+            Settings.criticalDurabilityColor = parseColor(reader.getString("CriticalDurabilityColor", ""), Settings.criticalDurabilityColor);
             Settings.warningMode = WarnMode.fromStringStatic(reader.getString("WarningMode", Settings.warningMode.getStringValue()));
             Settings.soundCategory = soundSourceFromString(reader.getString("SoundCategory", Settings.soundCategory.getName()));
         });
@@ -89,7 +106,13 @@ public class Configs implements ConfigProvider {
             writer.put("ShowAllTrinkets", Settings.showAllTrinkets);
             writer.put("PercentToShowDamage", Settings.percentToShowDamage);
             writer.put("ShowFreeInventorySlots", Settings.showFreeInventorySlots);
-            writer.put("TooltipColor", Settings.tooltipColor);
+            writer.put("HighDurabilityPercent", Settings.highDurabilityPercent);
+            writer.put("LowDurabilityPercent", Settings.lowDurabilityPercent);
+            writer.put("CriticalDurabilityPercent", Settings.criticalDurabilityPercent);
+            writer.put("HighDurabilityColor", formatColor(Settings.highDurabilityColor));
+            writer.put("NormalDurabilityColor", formatColor(Settings.normalDurabilityColor));
+            writer.put("LowDurabilityColor", formatColor(Settings.lowDurabilityColor));
+            writer.put("CriticalDurabilityColor", formatColor(Settings.criticalDurabilityColor));
             writer.put("WarningMode", Settings.warningMode.getStringValue());
             writer.put("SoundCategory", Settings.soundCategory.getName());
         });
@@ -134,7 +157,6 @@ public class Configs implements ConfigProvider {
         Settings.showAllTrinkets = legacyBoolean(settings, "ShowAllTrinkets", Settings.showAllTrinkets);
         Settings.percentToShowDamage = legacyInt(settings, "PercentToShowDamage", Settings.percentToShowDamage, 0, 100);
         Settings.showFreeInventorySlots = legacyBoolean(settings, "ShowFreeInventorySlots", Settings.showFreeInventorySlots);
-        Settings.tooltipColor = legacyString(settings, "TooltipColor", Settings.tooltipColor);
         Settings.warningMode = WarnMode.fromStringStatic(legacyString(settings, "WarningMode", Settings.warningMode.getStringValue()));
         Settings.soundCategory = soundSourceFromString(legacyString(settings, "SoundCategory", Settings.soundCategory.getName()));
 
@@ -192,15 +214,27 @@ public class Configs implements ConfigProvider {
                         SettingsOption.toggle("ShowFreeInventorySlots", "durabilityviewer.config.showfreeslots", "durabilityviewer.config.tt.showfreeslots",
                                 () -> Settings.showFreeInventorySlots, value -> Settings.showFreeInventorySlots = value),
                         SettingsOption.toggle("ShowAllTrinkets", "durabilityviewer.config.showalltrinkets", "durabilityviewer.config.tt.showalltrinkets",
-                                () -> Settings.showAllTrinkets, value -> Settings.showAllTrinkets = value),
-                        SettingsOption.text("TooltipColor", "durabilityviewer.config.tooltipcolor", "durabilityviewer.config.tt.tooltipcolor",
-                                () -> Settings.tooltipColor, value -> Settings.tooltipColor = value,
-                                () -> true, Component::empty))),
+                                () -> Settings.showAllTrinkets, value -> Settings.showAllTrinkets = value))),
                 new SettingsGroup("durabilityviewer.config.group.durability", List.of(
                         percentSlider("PercentToShowDamage", "durabilityviewer.config.showdamagepercent", "durabilityviewer.config.tt.showdamagepercent",
                                 () -> Settings.percentToShowDamage, value -> Settings.percentToShowDamage = value, 0, 100),
                         percentSlider("HideDamageOverPercent", "durabilityviewer.config.hidedamagepercent", "durabilityviewer.config.tt.hidedamagepercent",
                                 () -> Settings.hideDamageOverPercent, value -> Settings.hideDamageOverPercent = value, 0, 100))),
+                new SettingsGroup("durabilityviewer.config.group.colors", List.of(
+                        percentSlider("HighDurabilityPercent", "durabilityviewer.config.highdurabilitypercent", "durabilityviewer.config.tt.highdurabilitypercent",
+                                () -> Settings.highDurabilityPercent, value -> Settings.highDurabilityPercent = value, 0, 100),
+                        percentSlider("LowDurabilityPercent", "durabilityviewer.config.lowdurabilitypercent", "durabilityviewer.config.tt.lowdurabilitypercent",
+                                () -> Settings.lowDurabilityPercent, value -> Settings.lowDurabilityPercent = value, 0, 100),
+                        percentSlider("CriticalDurabilityPercent", "durabilityviewer.config.criticaldurabilitypercent", "durabilityviewer.config.tt.criticaldurabilitypercent",
+                                () -> Settings.criticalDurabilityPercent, value -> Settings.criticalDurabilityPercent = value, 0, 100),
+                        color("HighDurabilityColor", "durabilityviewer.config.highdurabilitycolor",
+                                () -> Settings.highDurabilityColor, value -> Settings.highDurabilityColor = value),
+                        color("NormalDurabilityColor", "durabilityviewer.config.normaldurabilitycolor",
+                                () -> Settings.normalDurabilityColor, value -> Settings.normalDurabilityColor = value),
+                        color("LowDurabilityColor", "durabilityviewer.config.lowdurabilitycolor",
+                                () -> Settings.lowDurabilityColor, value -> Settings.lowDurabilityColor = value),
+                        color("CriticalDurabilityColor", "durabilityviewer.config.criticaldurabilitycolor",
+                                () -> Settings.criticalDurabilityColor, value -> Settings.criticalDurabilityColor = value))),
                 new SettingsGroup("durabilityviewer.config.group.warning", List.of(
                         SettingsOption.choice("WarningMode", "durabilityviewer.config.warnmode", "durabilityviewer.config.tt.warnmode",
                                 () -> Settings.warningMode, value -> Settings.warningMode = value,
@@ -239,6 +273,20 @@ public class Configs implements ConfigProvider {
         return SettingsOption.slider(id, nameKey, tooltipKey,
                 () -> (double) getter.get(), value -> setter.accept(value.intValue()),
                 minimum, maximum, 1, Configs::formatPercent, () -> true, Component::empty, 0);
+    }
+
+    private static SettingsOption<Integer> color(String id, String nameKey, Supplier<Integer> getter, Consumer<Integer> setter) {
+        return SettingsOption.color(id, nameKey, "", getter, setter, () -> true, Component::empty);
+    }
+
+    /** Parses {@code #RRGGBB} (the # is optional) to an opaque ARGB color */
+    static int parseColor(String value, int defaultValue) {
+        String hex = value.strip().replaceFirst("^#", "");
+        return hex.matches("[0-9a-fA-F]{6}") ? 0xFF000000 | Integer.parseInt(hex, 16) : defaultValue;
+    }
+
+    static String formatColor(int color) {
+        return String.format("#%06X", color & 0xFFFFFF);
     }
 
     private static <T> List<SettingsOption.Choice<T>> choices(T[] values, java.util.function.Function<T, Component> label) {

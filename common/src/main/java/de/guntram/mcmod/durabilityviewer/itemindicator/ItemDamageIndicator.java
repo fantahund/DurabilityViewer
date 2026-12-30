@@ -43,18 +43,29 @@ public class ItemDamageIndicator implements ItemIndicator {
     @Override
     public int getDisplayColor() {
         int max = stack.getMaxDamage();
-        int cur = stack.getDamageValue();
-        return calculateDisplayColor(max, cur);
+        int dam = stack.getDamageValue();
+        return calculateDisplayColor(max, dam);
     }
 
-    public static int calculateDisplayColor(int max, int cur) {
-        if (cur < max / 5)
-            return color_green;
-        if (cur > max * 9 / 10 && cur > max - 100)
-            return color_red;
-        if (cur > max * 4 / 5 && cur > max - 200)
-            return color_yellow;
-        return color_white;
+    public static int calculateDisplayColor(int max, int dam) {
+        if (isBelow(max, dam, Configs.Settings.criticalDurabilityPercent, Configs.DEFAULT_CRITICAL_PERCENT, 100))
+            return Configs.Settings.criticalDurabilityColor;
+        if (isBelow(max, dam, Configs.Settings.lowDurabilityPercent, Configs.DEFAULT_LOW_PERCENT, 200))
+            return Configs.Settings.lowDurabilityColor;
+        // An undamaged item always counts, so 100% means "only when fully repaired"
+        if (dam == 0 || dam < damageAt(max, Configs.Settings.highDurabilityPercent))
+            return Configs.Settings.highDurabilityColor;
+        return Configs.Settings.normalDurabilityColor;
+    }
+
+    /** The default percentage additionally needs less than {@code points} left, a percentage chosen by the user applies as it is. */
+    private static boolean isBelow(int max, int dam, int percent, int defaultPercent, int points) {
+        return dam > damageAt(max, percent) && (percent != defaultPercent || dam > max - points);
+    }
+
+    /** Damage of an item that has this percentage of its durability left */
+    private static long damageAt(int max, int percent) {
+        return (long) max * (100 - percent) / 100;
     }
 
     @Override

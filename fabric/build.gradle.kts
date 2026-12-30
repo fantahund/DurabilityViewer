@@ -1,5 +1,6 @@
 plugins {
     id("net.fabricmc.fabric-loom")
+    id("com.gradleup.shadow")
 }
 
 val minecraftVersion = rootProject.extra["minecraftVersion"] as String
@@ -57,7 +58,7 @@ tasks.processResources {
 
 tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    destinationDirectory.set(rootDir.resolve("build").resolve("libs"))
+    archiveClassifier.set("slim")
 
     from(rootDir.resolve("LICENSE")) {
         rename { "${it}_durabilityviewer" }
@@ -67,4 +68,19 @@ tasks.jar {
     // have to be merged in here - verify with `unzip -l` after changing this.
     from({ shade.map { if (it.isDirectory) it else zipTree(it) } })
     exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA")
+}
+
+// Other mods ship their own, possibly older VoxelConfig, so ours needs its own package.
+tasks.shadowJar {
+    archiveClassifier.set("")
+    destinationDirectory.set(rootDir.resolve("build").resolve("libs"))
+    configurations.set(emptyList())
+    relocate("de.voxelmap.voxelconfig", "de.guntram.mcmod.durabilityviewer.shadow.voxelconfig")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(tasks.jar.map { zipTree(it.archiveFile) })
+}
+
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
 }
